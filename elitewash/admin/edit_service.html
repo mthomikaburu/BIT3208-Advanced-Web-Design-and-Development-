@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Elitewash - Edit Service</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="settings-page">
+  <div class="settings-wrapper">
+    <div class="settings-header">
+      <img src="" alt="Logo" id="logo">
+      <span class="company-name" id="company-name">Elitewash</span>
+    </div>
+    <section class="form-container">
+      <h2>Edit Service</h2>
+      <button class="action-btn back-btn" onclick="window.location.href='admin_dashboard.html'" style="margin-bottom:15px;">Back to Dashboard</button>
+      <p class="error-msg" id="error" style="display:none;"></p>
+      <form id="edit-service-form">
+        <label for="service_name">Service Name</label>
+        <input type="text" id="service_name" required>
+        <label for="service_price">Price (KES)</label>
+        <input type="number" id="service_price" required min="1" step="1">
+        <button type="submit" class="action-btn back-btn" style="margin-top:30px;">Update Service</button>
+        <p class="price-updated-msg" id="price-updated" style="display:none;margin-top:15px;color:#27ae60;font-weight:bold;">New price set</p>
+      </form>
+    </section>
+  </div>
+
+  <script src="../api.js?v=100"></script>
+  <script>
+    async function getSettings() {
+      try {
+         const data = await api.getSettings();
+         return {
+            companyName: data.company_name || 'Elitewash',
+            companySlogan: data.company_slogan || 'Premium Car Care',
+            logoFilename: data.logo_filename || 'assets/logo.jpg'
+         };
+      } catch (error) {
+         const defaults = { companyName: 'Elitewash', companySlogan: 'Premium Car Care', logoFilename: 'assets/logo.jpg' };
+         const saved = localStorage.getItem('elitewash_settings');
+         return saved ? JSON.parse(saved) : defaults;
+      }
+    }
+
+async function init() {
+        const settings = await getSettings();
+        document.getElementById('company-name').textContent = settings.companyName;
+        const logo = document.getElementById('logo');
+        if (logo) logo.src = settings.logoFilename.startsWith('uploads/') ? '../' + settings.logoFilename : settings.logoFilename;
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const id = parseInt(urlParams.get('id'));
+        let service;
+        try {
+           const services = await api.getServices();
+           service = services.find(s => s.id === id);
+        } catch (error) {
+           const services = JSON.parse(localStorage.getItem('elitewash_services') || '[]');
+           service = id < services.length ? services[id] : services.find(s => s.id == id);
+        }
+
+        if (!service) {
+           window.location.href = 'admin_dashboard.html';
+           return;
+        }
+
+        document.getElementById('service_name').value = service.name;
+        document.getElementById('service_price').value = service.price;
+    }
+
+    document.getElementById('edit-service-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = document.getElementById('service_name').value.trim();
+      const price = parseInt(document.getElementById('service_price').value);
+      const urlParams = new URLSearchParams(window.location.search);
+      const id = parseInt(urlParams.get('id'));
+
+      if (name && price > 0) {
+         try {
+            await api.updateService(id, name, price);
+            const updatedMsg = document.getElementById('price-updated');
+            updatedMsg.style.display = 'block';
+            setTimeout(() => {
+               window.location.href = 'admin_dashboard.html';
+            }, 1500);
+         } catch (error) {
+            alert('Failed to update service: ' + error.message);
+         }
+      } else {
+         const errorEl = document.getElementById('error');
+         errorEl.textContent = 'Invalid service name or price.';
+         errorEl.style.display = 'block';
+      }
+    });
+
+    (async function checkAuth() {
+      try {
+         const data = await api.checkAuth();
+         if (!data.authenticated) {
+            window.location.href = 'admin_login.html';
+         }
+      } catch (error) {
+         window.location.href = 'admin_login.html';
+      }
+      await init();
+    })();
+</script>
+
+</body>
+</html>

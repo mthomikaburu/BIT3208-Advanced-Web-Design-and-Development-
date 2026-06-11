@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ELITE WASH INVOICE</title>
+<style>
+     * { margin: 0; padding: 0; box-sizing: border-box; }
+     body.invoice-page {
+       display: flex;
+       justify-content: center;
+       align-items: center;
+       min-height: 100vh;
+       background: #f5f5f5;
+       padding: 0;
+       margin: 0;
+     }
+.invoice-box {
+        width: 2.8in;
+        height: 6in;
+        padding: 0.18in;
+        box-sizing: border-box;
+        margin: 0 auto;
+        font-family: 'Times New Roman', Times, serif;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        border-radius: 4px;
+      }
+      @page {
+        size: 2.8in 6in;
+        margin: 0;
+      }
+     .invoice-action-btn {
+       padding: 10px 24px;
+       background: #001f4d;
+       color: white;
+       border: none;
+       border-radius: 6px;
+       cursor: pointer;
+       font-size: 14px;
+       font-weight: bold;
+       transition: all 0.3s;
+     }
+     .invoice-action-btn:hover {
+       background: #003366;
+       transform: translateY(-2px);
+       box-shadow: 0 4px 8px rgba(0,31,77,0.3);
+     }
+@media print {
+        .invoice-action-btn, .invoice-actions { display: none !important; }
+        body.invoice-page { padding: 0; background: white; }
+        .invoice-box { width: 2.8in; height: 6in; }
+      }
+   </style>
+</head>
+<body class="invoice-page" style="flex-wrap:wrap;">
+    <section class="form-container invoice-box" id="invoice-content">
+    </section>
+
+    <script src="../api.js?v=100"></script>
+    <script>
+    const themes = {
+      'Interior Vacuum': 'linear-gradient(145deg, #e3f2fd, #ffffff)',
+      'Odor Removal': 'linear-gradient(145deg, #efebe9, #ffffff)',
+      'Headlight Restoration': 'linear-gradient(145deg, #fff3e0, #ffffff)',
+      'Basic Wash': 'linear-gradient(145deg, #e0f7fa, #ffffff)',
+      'Underbody Wash': 'linear-gradient(145deg, #f5f5f5, #d7ccc8)',
+      'Engine Cleaning': 'linear-gradient(145deg, #fafafa, #d7ccc8)',
+      'Wax & Polish': 'linear-gradient(145deg, #C2B067, #ffcc80)',
+      'Detailing': 'linear-gradient(145deg, #fce4ec, #e3f2fd, #fff, #fff9c4)',
+      'Full Service': 'linear-gradient(145deg, #C2B067, #a8964d)',
+    };
+
+    const borderThemes = {
+      'Interior Vacuum': '#bbdefb',
+      'Odor Removal': '#bcaaa4',
+      'Headlight Restoration': '#ffb74d',
+      'Basic Wash': '#4dd0e1',
+      'Underbody Wash': '#8d6e63',
+      'Engine Cleaning': '#a1887f',
+      'Wax & Polish': '#C2B067',
+      'Detailing': '#7c4dff',
+      'Full Service': '#c0c0c0',
+    };
+
+    async function init() {
+      try {
+         const auth = await api.checkAuth();
+         if (!auth.authenticated) {
+            window.location.href = 'admin_login.html';
+            return;
+         }
+      } catch (error) {
+         window.location.href = 'admin_login.html';
+         return;
+      }
+
+      const urlParams = new URLSearchParams(window.location.search);
+      const id = urlParams.get('id');
+      let booking;
+      try {
+         booking = await api.getBooking(id);
+      } catch (error) {
+         const bookings = JSON.parse(localStorage.getItem('elitewash_bookings') || '[]');
+         booking = bookings.find(b => String(b.id) === String(id));
+      }
+
+      if (!booking) {
+         document.getElementById('invoice-content').innerHTML = '<h2 style="text-align:center;padding-top:2in;">Booking not found</h2>';
+         return;
+      }
+
+      let settings;
+      try {
+         settings = await api.getSettings();
+      } catch (error) {
+         settings = JSON.parse(localStorage.getItem('elitewash_settings') || '{}') || {};
+      }
+
+      const companyName = settings.company_name || 'Elitewash';
+      const companySlogan = settings.company_slogan || 'Premium Car Care';
+const logoFilename = settings.logo_filename || 'assets/logo.jpg';
+       const logoSrc = logoFilename.startsWith('uploads/') ? '../' + logoFilename : logoFilename;
+
+      const serviceName = booking.serviceName || 'Basic Wash';
+      const bgTheme = themes[serviceName] || themes['Basic Wash'];
+      const borderColor = borderThemes[serviceName] || '#001f4d';
+      const borderStyle = serviceName === 'Full Service' ? 'border:3px solid #c0c0c0;' : 'border:2px solid ' + borderColor + ';';
+
+      const date = new Date(booking.bookingDate).toLocaleDateString();
+      const time = booking.time ? booking.time : new Date(booking.bookingDate).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+      const textColor = 'color:#000';
+      const totalColor = serviceName === 'Full Service' ? '#000' : '#0BDA51';
+
+      document.getElementById('invoice-content').style.cssText = borderStyle + 'background:' + bgTheme + ';box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact;';
+      document.getElementById('invoice-content').innerHTML = `
+         <div style="text-align:center;">
+           <img src="${logoSrc}" alt="Logo" style="width:70px;height:70px;border-radius:50%;margin-bottom:4px;object-fit:cover;">
+           <p style="color:#333;margin:2px 0;font-size:15px;font-weight:bold;">${companyName}</p>
+           <p style="color:#555;margin:0;font-size:10px;">${companySlogan}</p>
+           <p style="border-top:1px solid ${borderColor};border-bottom:1px solid ${borderColor};padding:3px 0;margin:6px 0;font-size:11px;${textColor}">Booking ID: #${booking.id}</p>
+         </div>
+         <div style="font-size:11px;margin:4px 0;line-height:1.6;">
+           <p style="text-align:center;color:${borderColor}"><strong>Owner:</strong> ${booking.ownerName}</p>
+           <p style="text-align:center;${textColor}"><strong>Car Model:</strong> ${booking.carModel}</p>
+           <p style="text-align:center;${textColor}"><strong>Plate Number:</strong> ${booking.plateNumber}</p>
+           <p style="text-align:center;${textColor}"><strong>Service:</strong> ${serviceName}</p>
+           <p style="text-align:center;${textColor}"><strong>Date:</strong> ${date}</p>
+           <p style="text-align:center;${textColor}"><strong>Time:</strong> ${time}</p>
+         </div>
+         <div style="font-size:15px;font-weight:bold;color:${totalColor};text-align:center;margin:8px 0;padding-top:6px;border-top:1px solid ${borderColor};">
+           KES ${(booking.price || 0).toLocaleString()}
+         </div>
+         <div style="text-align:center;margin-top:6px;padding-top:4px;border-top:1px dashed ${borderColor};${textColor};font-size:11px;line-height:1.5;">
+           <p style="margin:2px 0;font-weight:bold;">Thank you for choosing ${companyName}!</p>
+           <p style="margin:2px 0;">Welcome again!</p>
+         </div>
+         <div class="invoice-actions" style="text-align:center;margin-top:auto;padding-top:10px;">
+           <button onclick="printInvoice()" style="padding:8px 16px;background:#001f4d;color:white;border:none;border-radius:4px;cursor:pointer;font-size:12px;font-weight:bold;transition:all 0.3s;" onmouseover="this.style.background='#003366';this.style.transform='translateY(-2px)'" onmouseout="this.style.background='#001f4d';this.style.transform='translateY(0)'">Print</button>
+           <a href="admin_dashboard.html" style="padding:8px 16px;background:#667eea;color:white;border:none;border-radius:4px;font-size:12px;font-weight:bold;margin-left:8px;text-decoration:none;transition:all 0.3s;" onmouseover="this.style.background='#5a6fd6';this.style.transform='translateY(-2px)'" onmouseout="this.style.background='#667eea';this.style.transform='translateY(0)'">Back</a>
+         </div>
+      `;
+    }
+
+    (async function checkAuth() {
+      try {
+         const data = await api.checkAuth();
+         if (!data.authenticated) {
+            window.location.href = 'admin_login.html';
+         }
+      } catch (error) {
+         window.location.href = 'admin_login.html';
+      }
+      await init();
+    })();
+
+function printInvoice() {
+       window.print();
+     }
+   </script>
+
+</body>
+</html>

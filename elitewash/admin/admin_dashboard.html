@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Elitewash - Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="admin-dashboard">
+  <div class="admin-topbar-3d">
+    <img src="" alt="Logo" id="logo" class="logo-3d">
+    <span class="company-name" id="topbar-name">Elitewash</span>
+  </div>
+  <div class="dashboard-container">
+    <div class="top-buttons">
+      <a href="settings.html" class="action-btn settings-btn-gold">Settings</a>
+      <a href="logout.html" class="action-btn logout-btn-navy">Logout</a>
+    </div>
+    <h1 style="text-align:center;">Admin Dashboard - <span id="dash-company-name">Elitewash</span></h1>
+
+    <h2 style="text-align:center;">Bookings</h2>
+    <div class="bookings-table-wrapper">
+      <table class="bookings-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Owner</th>
+            <th>Car</th>
+            <th>Service</th>
+            <th>Date</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="bookings-tbody">
+        </tbody>
+      </table>
+      <p id="no-bookings" style="text-align:center;color:#999;padding:20px;">No bookings yet.</p>
+    </div>
+
+
+    <div class="charts">
+      <div class="chart-box pie-chart-box">
+        <h3>Most in-demand service</h3>
+        <canvas id="pieChart"></canvas>
+      </div>
+      <div class="chart-box bar-chart-box">
+        <h3>Daily activity</h3>
+        <canvas id="barChart"></canvas>
+      </div>
+      <div class="chart-box line-chart-box">
+        <h3>Peak hours</h3>
+        <canvas id="lineChart"></canvas>
+      </div>
+    </div>
+
+    <h2 style="text-align:center;">Manage Services</h2>
+    <div class="manage-services-wrapper">
+      <div class="add-service-form">
+        <h3>Add New Service</h3>
+        <form id="add-service-form">
+          <label for="service_name">Service Name</label>
+          <input type="text" id="service_name" required>
+          <label for="service_price">Price (KES)</label>
+          <input type="number" id="service_price" required min="1" step="1">
+          <button type="submit" class="action-btn back-btn" style="width:100%;margin-top:15px;">Add Service</button>
+        </form>
+      </div>
+      <div class="services-list-3d">
+        <h3>Existing Services</h3>
+        <div id="services-list"></div>
+      </div>
+</div>
+  </div>
+
+  <script src="../api.js?v=101"></script>
+  <script src="../script.js?v=101"></script>
+  <script>
+  async function loadBookings() {
+      try {
+         const bookings = await api.getBookings();
+         const tbody = document.getElementById('bookings-tbody');
+         const noBookings = document.getElementById('no-bookings');
+         if (bookings.length === 0) {
+            tbody.innerHTML = '';
+            noBookings.style.display = 'block';
+            return;
+         }
+         noBookings.style.display = 'none';
+         bookings.sort((a, b) => (b.id - a.id));
+         tbody.innerHTML = bookings.map(b => {
+            const date = new Date(b.bookingDate);
+            const formattedDate = date.toLocaleDateString() + ' ' + date.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+            return `<tr>
+              <td data-label="ID">${b.id}</td>
+              <td data-label="Owner">${escapeHtml(b.ownerName)}</td>
+              <td data-label="Car">${escapeHtml(b.carModel)}</td>
+              <td data-label="Service">${escapeHtml(b.serviceName)}</td>
+              <td data-label="Date">${formattedDate}</td>
+              <td data-label="Actions">
+                <a href="edit_booking.html?id=${b.id}" class="btn-edit">Edit</a>
+                <a href="delete_booking.html?id=${b.id}" class="btn-delete" onclick="return confirm('Delete this booking?')">Delete</a>
+                <a href="invoice.html?id=${b.id}" class="btn-invoice">Invoice</a>
+              </td>
+            </tr>`;
+         }).join('');
+      } catch (error) {
+         console.error('Failed to load bookings:', error);
+         const bookings = JSON.parse(localStorage.getItem('elitewash_bookings') || '[]');
+         const tbody = document.getElementById('bookings-tbody');
+         const noBookings = document.getElementById('no-bookings');
+         if (bookings.length === 0) {
+            tbody.innerHTML = '';
+            noBookings.style.display = 'block';
+            return;
+         }
+         noBookings.style.display = 'none';
+         bookings.sort((a, b) => (b.id - a.id));
+         tbody.innerHTML = bookings.map(b => {
+            const date = new Date(b.bookingDate);
+            const formattedDate = date.toLocaleDateString() + ' ' + date.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+            return `<tr>
+              <td data-label="ID">${b.id}</td>
+              <td data-label="Owner">${escapeHtml(b.ownerName)}</td>
+              <td data-label="Car">${escapeHtml(b.carModel)}</td>
+              <td data-label="Service">${escapeHtml(b.serviceName)}</td>
+              <td data-label="Date">${formattedDate}</td>
+              <td data-label="Actions">
+                <a href="edit_booking.html?id=${b.id}" class="btn-edit">Edit</a>
+                <a href="delete_booking.html?id=${b.id}" class="btn-delete" onclick="return confirm('Delete this booking?')">Delete</a>
+                <a href="invoice.html?id=${b.id}" class="btn-invoice">Invoice</a>
+              </td>
+            </tr>`;
+         }).join('');
+      }
+    }
+
+async function loadServicesForAdmin() {
+       try {
+          const servicesList = await api.getServices();
+          localStorage.setItem('elitewash_services', JSON.stringify(servicesList));
+          const container = document.getElementById('services-list');
+          servicesList.sort((a, b) => a.price - b.price);
+          container.innerHTML = servicesList.map((s, i) => {
+             return `<div class="service-list-item">
+               <span class="svc-item-name">${escapeHtml(s.name)}</span>
+               <span class="svc-item-price">KES ${s.price.toLocaleString()}</span>
+               <a href="edit_service.html?id=${s.id}" class="btn-edit" style="font-size:11px;padding:4px 10px;">Edit</a>
+               <a href="delete_service.html?id=${s.id}" class="btn-delete" style="font-size:11px;padding:4px 10px;" onclick="return confirm('Delete this service?')">Delete</a>
+             </div>`;
+          }).join('');
+       } catch (error) {
+          console.error('Failed to load services:', error);
+          const raw = localStorage.getItem('elitewash_services');
+          const services = raw ? JSON.parse(raw) : [
+             { id: 1, name: 'Interior Vacuum', price: 800 },
+             { id: 2, name: 'Odor Removal', price: 1000 },
+             { id: 3, name: 'Headlight Restoration', price: 1200 },
+             { id: 4, name: 'Basic Wash', price: 1300 },
+             { id: 5, name: 'Underbody Wash', price: 1800 },
+             { id: 6, name: 'Engine Cleaning', price: 2000 },
+             { id: 7, name: 'Wax & Polish', price: 2500 },
+             { id: 8, name: 'Detailing', price: 3250 },
+             { id: 9, name: 'Full Service', price: 5200 }
+          ];
+          if (!raw) localStorage.setItem('elitewash_services', JSON.stringify(services));
+          const container = document.getElementById('services-list');
+          services.sort((a, b) => a.price - b.price);
+          container.innerHTML = services.map((s, i) => {
+             return `<div class="service-list-item">
+               <span class="svc-item-name">${escapeHtml(s.name)}</span>
+               <span class="svc-item-price">KES ${s.price.toLocaleString()}</span>
+               <a href="edit_service.html?id=${s.id}" class="btn-edit" style="font-size:11px;padding:4px 10px;">Edit</a>
+               <a href="delete_service.html?id=${s.id}" class="btn-delete" style="font-size:11px;padding:4px 10px;" onclick="return confirm('Delete this service?')">Delete</a>
+             </div>`;
+          }).join('');
+       }
+     }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    async function renderCharts() {
+      try {
+         const bookings = await api.getBookings();
+         const services = await api.getServices();
+         renderChartsData(bookings, services);
+      } catch (error) {
+         console.error('Failed to load chart data:', error);
+         const bookings = JSON.parse(localStorage.getItem('elitewash_bookings') || '[]');
+         const services = JSON.parse(localStorage.getItem('elitewash_services') || '[]');
+         renderChartsData(bookings, services);
+      }
+    }
+
+    function renderChartsData(bookings, services) {
+      const serviceCount = {};
+      bookings.forEach(b => {
+         const sn = b.serviceName || 'Basic Wash';
+         serviceCount[sn] = (serviceCount[sn] || 0) + 1;
+      });
+
+      const dayCount = {};
+      const hourCount = {};
+      bookings.forEach(b => {
+         const d = new Date(b.bookingDate);
+         const dayName = d.toLocaleDateString('en-US', { weekday: 'long' });
+         dayCount[dayName] = (dayCount[dayName] || 0) + 1;
+         hourCount[d.getHours()] = (hourCount[d.getHours()] || 0) + 1;
+      });
+
+      const dayOrder = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+
+      const pieCtx = document.getElementById('pieChart');
+      if (pieCtx) {
+         new Chart(pieCtx, {
+            type: 'pie',
+            data: {
+               labels: Object.keys(serviceCount),
+               datasets: [{ data: Object.values(serviceCount), backgroundColor: ['#3498db','#2ecc71','#f1c40f','#e74c3c','#9b59b6','#1abc9c','#34495e','#ff9800','#8e44ad'] }]
+            }
+         });
+      }
+
+      const barCtx = document.getElementById('barChart');
+      if (barCtx) {
+         new Chart(barCtx, {
+            type: 'bar',
+            data: {
+               labels: dayOrder,
+               datasets: [{ label: 'Clients per Day', data: dayOrder.map(d => dayCount[d] || 0), backgroundColor: '#001f4d' }]
+            }
+         });
+      }
+
+      const lineCtx = document.getElementById('lineChart');
+      if (lineCtx) {
+         const hours = [];
+         for (let i = 0; i < 24; i++) hours.push(i);
+         new Chart(lineCtx, {
+            type: 'line',
+            data: {
+               labels: hours.map(h => h + ':00'),
+               datasets: [{ label: 'Clients per Hour', data: hours.map(h => hourCount[h] || 0), borderColor: '#27ae60', fill: false }]
+            }
+         });
+      }
+    }
+
+    document.getElementById('add-service-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = document.getElementById('service_name').value.trim();
+      const price = parseInt(document.getElementById('service_price').value);
+      if (name && price > 0) {
+         try {
+            await api.createService(name, price);
+            document.getElementById('add-service-form').reset();
+            await loadServicesForAdmin();
+         } catch (error) {
+            alert('Failed to add service: ' + error.message);
+         }
+      }
+    });
+
+async function checkAuth() {
+       try {
+          const data = await api.checkAuth();
+          if (!data.authenticated) {
+             window.location.href = 'admin_login.html';
+             return;
+          }
+       } catch (error) {
+          window.location.href = 'admin_login.html';
+          return;
+       }
+       const settings = localStorage.getItem('elitewash_settings');
+       const s = settings ? JSON.parse(settings) : null;
+       const companyName = s ? s.companyName : 'Elitewash';
+       const logoFilename = s ? s.logoFilename : 'assets/logo.jpg';
+       document.getElementById('topbar-name').textContent = companyName;
+       document.getElementById('dash-company-name').textContent = companyName;
+       const logo = document.getElementById('logo');
+       if (logo) logo.src = logoFilename.startsWith('uploads/') ? '../' + logoFilename : logoFilename;
+     }
+
+    checkAuth();
+    loadBookings();
+    loadServicesForAdmin();
+    renderCharts();
+  </script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+{
+  "name": "elitewash",
+  "version": "1.0.0",
+  "private": true,
+  "homepage": "https://<username>.github.io/elitewash",
+  "scripts": {
+    "build": "echo 'Static site with client-side storage'"
+  },
+  "dependencies": {}
+}

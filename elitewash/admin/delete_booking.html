@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Elitewash - Delete Booking</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <script src="../api.js?v=100"></script>
+  <script>
+    (async function() {
+      try {
+         const auth = await api.checkAuth();
+         if (!auth.authenticated) {
+            window.location.href = 'admin_login.html';
+            return;
+         }
+         const urlParams = new URLSearchParams(window.location.search);
+         const id = urlParams.get('id');
+         await api.deleteBooking(id);
+         window.location.href = 'admin_dashboard.html';
+      } catch (error) {
+         console.error('Delete failed:', error);
+         window.location.href = 'admin_dashboard.html';
+      }
+    })();
+  </script>
+</body>
+</html>

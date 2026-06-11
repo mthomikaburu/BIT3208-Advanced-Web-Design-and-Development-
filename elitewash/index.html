@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Elitewash</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="hero-header">
+    <div class="logo-section">
+      <img src="" alt="Company Logo" class="company-logo" id="logo-img">
+      <div class="logo-text">
+        <div id="company-name">Elitewash</div>
+        <div class="logo-slogan" id="company-slogan">Premium Car Care</div>
+      </div>
+    </div>
+  </header>
+  <canvas id="bubbles-canvas"></canvas>
+
+  <section class="welcome-section">
+    <h1 class="welcome-text" id="welcome-heading">
+      <span class="letter" style="--i:0">W</span>
+      <span class="letter" style="--i:1">e</span>
+      <span class="letter" style="--i:2">l</span>
+      <span class="letter" style="--i:3">c</span>
+      <span class="letter" style="--i:4">o</span>
+      <span class="letter" style="--i:5">m</span>
+      <span class="letter" style="--i:6">e</span>
+    </h1>
+  </section>
+
+  <section id="services" class="services-container">
+  </section>
+
+  <section id="form" class="form-container">
+    <h2>Enter Car Details</h2>
+    <form id="booking-form">
+      <label for="name">Owner Name:</label>
+      <input type="text" id="name" required pattern="[A-Z][a-zA-Z]*" title="Name must start with a capital letter and contain no numbers">
+
+      <label for="car">Car Brand:</label>
+      <select id="brand" required>
+        <option value="" disabled selected>Choose a Brand</option>
+        <option value="Acura">Acura</option>
+        <option value="Alfa Romeo">Alfa Romeo</option>
+        <option value="Aston Martin">Aston Martin</option>
+        <option value="Audi">Audi</option>
+        <option value="Bentley">Bentley</option>
+        <option value="BMW">BMW</option>
+        <option value="Bugatti">Bugatti</option>
+        <option value="Buick">Buick</option>
+        <option value="Cadillac">Cadillac</option>
+        <option value="Chevrolet">Chevrolet</option>
+        <option value="Chrysler">Chrysler</option>
+        <option value="Citroën">Citroën</option>
+        <option value="Dodge">Dodge</option>
+        <option value="Daihatsu">Daihatsu</option>
+        <option value="Dacia">Dacia</option>
+        <option value="DeLorean">DeLorean</option>
+        <option value="Ferrari">Ferrari</option>
+        <option value="Fiat">Fiat</option>
+        <option value="Ford">Ford</option>
+        <option value="Exeed">Exeed</option>
+        <option value="Fisker">Fisker</option>
+        <option value="Freightliner">Freightliner</option>
+        <option value="Genesis">Genesis</option>
+        <option value="GMC">GMC</option>
+        <option value="Geely">Geely</option>
+        <option value="Great Wall">Great Wall</option>
+        <option value="Honda">Honda</option>
+        <option value="Hyundai">Hyundai</option>
+        <option value="Hummer">Hummer</option>
+        <option value="Holden">Holden</option>
+        <option value="Infiniti">Infiniti</option>
+        <option value="Isuzu">Isuzu</option>
+        <option value="Iveco">Iveco</option>
+        <option value="Jaguar">Jaguar</option>
+        <option value="Jeep">Jeep</option>
+        <option value="JMC">JMC</option>
+        <option value="Kia">Kia</option>
+        <option value="Koenigsegg">Koenigsegg</option>
+        <option value="Lamborghini">Lamborghini</option>
+        <option value="Land Rover">Land Rover</option>
+        <option value="Lexus">Lexus</option>
+        <option value="Lincoln">Lincoln</option>
+        <option value="Lotus">Lotus</option>
+        <option value="Maserati">Maserati</option>
+        <option value="Mazda">Mazda</option>
+        <option value="McLaren">McLaren</option>
+        <option value="Mercedes-Benz">Mercedes-Benz</option>
+        <option value="Mini">Mini</option>
+        <option value="Mitsubishi">Mitsubishi</option>
+        <option value="Nissan">Nissan</option>
+        <option value="Nio">Nio</option>
+        <option value="Opel">Opel</option>
+        <option value="Oldsmobile">Oldsmobile</option>
+        <option value="Peugeot">Peugeot</option>
+        <option value="Porsche">Porsche</option>
+        <option value="Proton">Proton</option>
+        <option value="Pagani">Pagani</option>
+        <option value="Qoros">Qoros</option>
+        <option value="Renault">Renault</option>
+        <option value="Rolls-Royce">Rolls-Royce</option>
+        <option value="Rivian">Rivian</option>
+        <option value="Ram">Ram</option>
+        <option value="Saab">Saab</option>
+        <option value="Subaru">Subaru</option>
+        <option value="Suzuki">Suzuki</option>
+        <option value="Skoda">Skoda</option>
+        <option value="Smart">Smart</option>
+        <option value="Tesla">Tesla</option>
+        <option value="Toyota">Toyota</option>
+        <option value="Tata">Tata</option>
+        <option value="Triumph">Triumph</option>
+        <option value="Ultima">Ultima</option>
+        <option value="Volkswagen">Volkswagen</option>
+        <option value="Volvo">Volvo</option>
+        <option value="VinFast">VinFast</option>
+        <option value="Vauxhall">Vauxhall</option>
+        <option value="Wiesmann">Wiesmann</option>
+        <option value="XPeng">XPeng</option>
+        <option value="Yamaha">Yamaha</option>
+        <option value="Yugo">Yugo</option>
+        <option value="Zagato">Zagato</option>
+        <option value="Zenvo">Zenvo</option>
+      </select>
+
+      <label for="car">Car Model:</label>
+      <input type="text" id="car" required>
+
+      <label for="plate">Plate Number:</label>
+      <input type="text" id="plate" required>
+
+      <label for="service">Select Service:</label>
+      <select id="service" required>
+        <option value="" disabled selected>Choose a Service</option>
+      </select>
+
+      <button type="submit">Submit</button>
+    </form>
+  </section>
+
+  <a href="admin/admin_login.html" class="admin-login-link" title="Admin Login">⚙</a>
+
+<script src="api.js?v=101"></script>
+<script src="script.js?v=101"></script>
+</body>
+</html>

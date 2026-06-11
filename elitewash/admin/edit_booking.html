@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Elitewash - Edit Booking</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="settings-page">
+  <div class="settings-wrapper">
+    <div class="settings-header">
+      <img src="" alt="Logo" id="logo">
+      <span class="company-name" id="company-name">Elitewash</span>
+    </div>
+    <section class="form-container">
+      <h2>Edit Booking</h2>
+      <button class="action-btn back-btn" onclick="window.location.href='admin_dashboard.html'" style="margin-bottom:15px;">Back to Dashboard</button>
+      <p class="error-msg" id="error" style="display:none;"></p>
+      <form id="edit-booking-form">
+        <label for="owner_name">Owner Name</label>
+        <input type="text" id="owner_name" required>
+
+        <label for="car_brand">Car Brand</label>
+        <select id="car_brand" required>
+          <option value="Acura">Acura</option>
+          <option value="Alfa Romeo">Alfa Romeo</option>
+          <option value="Aston Martin">Aston Martin</option>
+          <option value="Audi">Audi</option>
+          <option value="Bentley">Bentley</option>
+          <option value="BMW">BMW</option>
+          <option value="Bugatti">Bugatti</option>
+          <option value="Buick">Buick</option>
+          <option value="Cadillac">Cadillac</option>
+          <option value="Chevrolet">Chevrolet</option>
+          <option value="Chrysler">Chrysler</option>
+          <option value="Citroën">Citroën</option>
+          <option value="Dodge">Dodge</option>
+          <option value="Daihatsu">Daihatsu</option>
+          <option value="Dacia">Dacia</option>
+          <option value="DeLorean">DeLorean</option>
+          <option value="Ferrari">Ferrari</option>
+          <option value="Fiat">Fiat</option>
+          <option value="Ford">Ford</option>
+          <option value="Exeed">Exeed</option>
+          <option value="Fisker">Fisker</option>
+          <option value="Freightliner">Freightliner</option>
+          <option value="Genesis">Genesis</option>
+          <option value="GMC">GMC</option>
+          <option value="Geely">Geely</option>
+          <option value="Great Wall">Great Wall</option>
+          <option value="Honda">Honda</option>
+          <option value="Hyundai">Hyundai</option>
+          <option value="Hummer">Hummer</option>
+          <option value="Holden">Holden</option>
+          <option value="Infiniti">Infiniti</option>
+          <option value="Isuzu">Isuzu</option>
+          <option value="Iveco">Iveco</option>
+          <option value="Jaguar">Jaguar</option>
+          <option value="Jeep">Jeep</option>
+          <option value="JMC">JMC</option>
+          <option value="Kia">Kia</option>
+          <option value="Koenigsegg">Koenigsegg</option>
+          <option value="Lamborghini">Lamborghini</option>
+          <option value="Land Rover">Land Rover</option>
+          <option value="Lexus">Lexus</option>
+          <option value="Lincoln">Lincoln</option>
+          <option value="Lotus">Lotus</option>
+          <option value="Maserati">Maserati</option>
+          <option value="Mazda">Mazda</option>
+          <option value="McLaren">McLaren</option>
+          <option value="Mercedes-Benz">Mercedes-Benz</option>
+          <option value="Mini">Mini</option>
+          <option value="Mitsubishi">Mitsubishi</option>
+          <option value="Nissan">Nissan</option>
+          <option value="Nio">Nio</option>
+          <option value="Opel">Opel</option>
+          <option value="Oldsmobile">Oldsmobile</option>
+          <option value="Peugeot">Peugeot</option>
+          <option value="Porsche">Porsche</option>
+          <option value="Proton">Proton</option>
+          <option value="Pagani">Pagani</option>
+          <option value="Qoros">Qoros</option>
+          <option value="Renault">Renault</option>
+          <option value="Rolls-Royce">Rolls-Royce</option>
+          <option value="Rivian">Rivian</option>
+          <option value="Ram">Ram</option>
+          <option value="Saab">Saab</option>
+          <option value="Subaru">Subaru</option>
+          <option value="Suzuki">Suzuki</option>
+          <option value="Skoda">Skoda</option>
+          <option value="Smart">Smart</option>
+          <option value="Tesla">Tesla</option>
+          <option value="Toyota">Toyota</option>
+          <option value="Tata">Tata</option>
+          <option value="Triumph">Triumph</option>
+          <option value="Ultima">Ultima</option>
+          <option value="Volkswagen">Volkswagen</option>
+          <option value="Volvo">Volvo</option>
+          <option value="VinFast">VinFast</option>
+          <option value="Vauxhall">Vauxhall</option>
+          <option value="Wiesmann">Wiesmann</option>
+          <option value="XPeng">XPeng</option>
+          <option value="Yamaha">Yamaha</option>
+          <option value="Yugo">Yugo</option>
+          <option value="Zagato">Zagato</option>
+          <option value="Zenvo">Zenvo</option>
+        </select>
+
+        <label for="car_model">Car Model</label>
+        <input type="text" id="car_model" required>
+
+        <label for="plate_number">Plate Number</label>
+        <input type="text" id="plate_number" required>
+
+        <label for="service_id">Service</label>
+        <select id="service_id" required></select>
+
+        <button type="submit" class="action-btn back-btn" style="margin-top:30px;">Update Booking</button>
+      </form>
+    </section>
+  </div>
+
+  <script src="../api.js?v=100"></script>
+  <script src="../script.js?v=100"></script>
+  <script>
+    async function getServices() {
+      try {
+         return await api.getServices();
+      } catch (error) {
+         return JSON.parse(localStorage.getItem('elitewash_services') || '[]');
+      }
+    }
+
+async function init() {
+       const settings = localStorage.getItem('elitewash_settings');
+       const s = settings ? JSON.parse(settings) : null;
+       const companyName = s ? s.companyName : 'Elitewash';
+       const logoFilename = s ? s.logoFilename : 'assets/logo.jpg';
+
+       document.getElementById('company-name').textContent = companyName;
+       const logo = document.getElementById('logo');
+       if (logo) logo.src = logoFilename.startsWith('uploads/') ? '../' + logoFilename : logoFilename;
+
+      const urlParams = new URLSearchParams(window.location.search);
+      const id = urlParams.get('id');
+      let booking;
+      try {
+         booking = await api.getBooking(id);
+      } catch (error) {
+         const bookings = JSON.parse(localStorage.getItem('elitewash_bookings') || '[]');
+         booking = bookings.find(b => String(b.id) === String(id));
+      }
+
+      if (!booking) {
+         window.location.href = 'admin_dashboard.html';
+         return;
+      }
+
+      document.getElementById('owner_name').value = booking.ownerName;
+      document.getElementById('car_model').value = booking.carModel;
+      document.getElementById('plate_number').value = booking.plateNumber;
+      document.getElementById('car_brand').value = booking.carBrand;
+
+      const services = await getServices();
+      const serviceSelect = document.getElementById('service_id');
+      serviceSelect.innerHTML = services.map(s => {
+         const selected = s.id === booking.serviceId ? 'selected' : '';
+         return `<option value="${s.id}" ${selected}>${s.name} - KES ${s.price.toLocaleString()}</option>`;
+      }).join('');
+    }
+
+    document.getElementById('edit-booking-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const ownerName = document.getElementById('owner_name').value.trim();
+      const carBrand = document.getElementById('car_brand').value;
+      const carModel = document.getElementById('car_model').value.trim();
+      const plateNumber = document.getElementById('plate_number').value.trim();
+      const serviceId = parseInt(document.getElementById('service_id').value);
+
+      const urlParams = new URLSearchParams(window.location.search);
+      const id = urlParams.get('id');
+
+      if (ownerName && carBrand && carModel && plateNumber && !isNaN(serviceId)) {
+         try {
+            await api.updateBooking(id, {
+               ownerName,
+               carBrand,
+               carModel,
+               plateNumber,
+               serviceId
+            });
+            window.location.href = 'admin_dashboard.html';
+         } catch (error) {
+            alert('Failed to update booking: ' + error.message);
+         }
+      } else {
+         const errorEl = document.getElementById('error');
+         errorEl.textContent = 'All fields required';
+         errorEl.style.display = 'block';
+      }
+    });
+
+    (async function checkAuth() {
+      try {
+         const data = await api.checkAuth();
+         if (!data.authenticated) {
+            window.location.href = 'admin_login.html';
+         }
+      } catch (error) {
+         window.location.href = 'admin_login.html';
+      }
+      await init();
+    })();
+</script>
+
+</body>
+</html>

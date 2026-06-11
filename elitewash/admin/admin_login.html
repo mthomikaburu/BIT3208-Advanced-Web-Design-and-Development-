@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Elitewash - Admin Login</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="login-page">
+  <header class="login-header-3d">
+    <img src="" alt="Logo" id="logo" class="logo-3d">
+    <span class="company-name" id="company-name">Elitewash</span>
+  </header>
+<main class="login-main">
+    <section class="form-container login-form-3d">
+      <h2>Admin Login</h2>
+      <p class="error-msg" id="error" style="display:none;"></p>
+      <form id="login-form">
+        <label for="username">Username</label>
+        <input type="text" id="username" name="username" required>
+
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" required>
+
+        <button type="submit" class="back-btn">Sign In</button>
+        <button type="button" class="back-btn" onclick="window.location.href='../index.html'">Back to Homepage</button>
+      </form>
+</section>
+</main>
+
+  <script src="../api.js?v=100"></script>
+  <script src="../script.js?v=101"></script>
+  <script>
+function init() {
+   api.checkAuth().then(data => {
+      if (data.authenticated) {
+         window.location.href = 'admin_dashboard.html';
+      }
+   }).catch(err => {
+      console.log('Auth check failed:', err);
+   });
+   const settings = localStorage.getItem('elitewash_settings');
+   const s = settings ? JSON.parse(settings) : null;
+   const companyName = s ? s.companyName : 'Elitewash';
+   const logoFilename = s ? s.logoFilename : 'assets/logo.jpg';
+   document.getElementById('company-name').textContent = companyName;
+   const logo = document.getElementById('logo');
+   if (logo) logo.src = logoFilename.startsWith('uploads/') ? '../' + logoFilename : logoFilename;
+}
+
+document.getElementById('login-form').addEventListener('submit', async (e) => {
+   e.preventDefault();
+   const errorEl = document.getElementById('error');
+   const usernameEl = document.getElementById('username');
+   const passwordEl = document.getElementById('password');
+   const username = usernameEl.value.trim();
+   const password = passwordEl.value;
+   errorEl.style.display = 'none';
+
+   if (!username) {
+      errorEl.textContent = 'Please enter your admin username.';
+      errorEl.style.display = 'block';
+      usernameEl.focus();
+      return;
+   }
+   if (!password) {
+      errorEl.textContent = 'Please enter your admin password.';
+      errorEl.style.display = 'block';
+      passwordEl.focus();
+      return;
+   }
+
+   try {
+      const result = await api.login(username, password);
+      console.log('Login result:', result);
+      if (result.success) {
+         window.location.href = 'admin_dashboard.html';
+      } else {
+         errorEl.textContent = result.error || 'Invalid credentials';
+         errorEl.style.display = 'block';
+      }
+   } catch (error) {
+      console.error('Login error:', error);
+      errorEl.textContent = 'Error: ' + error.message;
+      errorEl.style.display = 'block';
+   }
+});
+
+init();
+  </script>
+</body>
+</html>

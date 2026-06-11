@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Elitewash - Logout</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="settings-page">
+  <div class="settings-wrapper">
+    <div class="settings-header">
+      <img src="" alt="Logo" id="logo">
+      <span class="company-name" id="company-name">Elitewash</span>
+    </div>
+    <section class="form-container">
+      <h2>You have been logged out</h2>
+      <p style="text-align:center;color:#666;margin-bottom:20px;">Click the button below to return to the client homepage</p>
+      <button type="button" class="action-btn back-btn" onclick="window.location.href='../index.html'">Go to Client Homepage</button>
+    </section>
+  </div>
+
+  <script src="../api.js?v=100"></script>
+<script>
+    clearStoredToken();
+    api.logout();
+
+    const settings = localStorage.getItem('elitewash_settings');
+    const s = settings ? JSON.parse(settings) : null;
+    document.getElementById('company-name').textContent = s ? s.companyName : 'Elitewash';
+    const logo = document.getElementById('logo');
+    if (logo) logo.src = s ? (s.logoFilename.startsWith('uploads/') ? '../' + s.logoFilename : s.logoFilename) : 'assets/logo.jpg';
+</script>
+
+</body>
+</html>
